@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/henrygd/beszel/internal/alerts"
 	"github.com/henrygd/beszel/internal/hub/ws"
 
 	"github.com/henrygd/beszel/internal/entities/monitor"
@@ -70,6 +71,9 @@ type hubLike interface {
 	HandleContainerAlerts(systemRecord *core.Record, data *system.CombinedData, fetchLogs func(containerID string) (string, error)) error
 	CancelPendingStatusAlerts(systemID string)
 	CancelPendingContainerAlerts(systemID string)
+	// used by monthly traffic quota notifications
+	SendAlert(data alerts.AlertMessageData) error
+	MakeLink(parts ...string) string
 }
 
 // NewSystemManager creates a new SystemManager instance with the provided hub.
