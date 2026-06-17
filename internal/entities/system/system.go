@@ -231,4 +231,9 @@ type CombinedData struct {
 	// (port: renumbered from fork's cbor 5, which upstream 0.21 uses for
 	// SystemdServicesUpdated; see PHASE1 CBOR mapping)
 	TopProcesses []*Process `json:"top,omitempty" cbor:"7,keyasint,omitempty"`
+	// PingResults is the latest latency-test results for configured ping targets.
+	// Not persisted to history — served only via the realtime channel.
+	// (port: renumbered from fork's cbor 6, which upstream 0.21 uses for
+	// Monitors; see PHASE1 CBOR mapping)
+	PingResults []*PingResult `json:"ping,omitempty" cbor:"8,keyasint,omitempty"`
 }

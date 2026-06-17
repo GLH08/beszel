@@ -30,6 +30,10 @@ const (
 	GetPackageUpdates
 	// Request recent logs for a systemd service from the agent.
 	GetSystemdLogs
+	// Push monitor config (e.g. ping targets) from hub to agent
+	// (port: appended at the tail as action 10 — the fork used 6, which
+	// upstream 0.21 assigns to GetZfsData; see PHASE1 CBOR mapping)
+	SetConfig
 	// Add new actions here...
 )
 
@@ -90,4 +94,22 @@ type SystemdInfoRequest struct {
 
 type SystemdLogsRequest struct {
 	ServiceName string `cbor:"0,keyasint"`
+}
+
+// PingTarget is a single latency-test target pushed from the hub to agents.
+type PingTarget struct {
+	Id   string `cbor:"0,keyasint"`
+	Host string `cbor:"1,keyasint"`
+	Port uint16 `cbor:"2,keyasint"`
+}
+
+// MonitorConfig is the config payload pushed to agents via the SetConfig action.
+// It currently only carries ping targets; future monitor types can append fields.
+type MonitorConfig struct {
+	PingTargets []PingTarget `cbor:"0,keyasint,omitempty"`
+}
+
+// ConfigAck acknowledges that the agent received and applied a MonitorConfig.
+type ConfigAck struct {
+	Applied bool `cbor:"0,keyasint"`
 }
