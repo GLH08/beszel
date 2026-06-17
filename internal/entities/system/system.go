@@ -226,4 +226,9 @@ type CombinedData struct {
 	// that omitted systemd data (for example, a short-cache dashboard request).
 	SystemdServicesUpdated bool                      `json:"systemdUpdated,omitzero" cbor:"5,keyasint,omitempty"`
 	Monitors               map[string]monitor.Result `cbor:"6,keyasint"`
+	// TopProcesses is a snapshot of the most CPU-intensive processes.
+	// Not persisted to history — served only via the realtime channel.
+	// (port: renumbered from fork's cbor 5, which upstream 0.21 uses for
+	// SystemdServicesUpdated; see PHASE1 CBOR mapping)
+	TopProcesses []*Process `json:"top,omitempty" cbor:"7,keyasint,omitempty"`
 }
