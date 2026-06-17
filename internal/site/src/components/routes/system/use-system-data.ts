@@ -20,6 +20,7 @@ import { chartTimeData, listen, parseSemVer } from "@/lib/utils"
 import type {
 	ChartData,
 	ContainerStatsRecord,
+	Process,
 	SystemDetailsRecord,
 	SystemInfo,
 	SystemRecord,
@@ -87,6 +88,7 @@ export function useSystemData(id: string) {
 	const statsRequestId = useRef(0)
 	const [chartLoading, setChartLoading] = useState(true)
 	const [details, setDetails] = useState<SystemDetailsRecord>({} as SystemDetailsRecord)
+	const [topProcesses, setTopProcesses] = useState<Process[]>([])
 
 	useEffect(() => {
 		return () => {
@@ -97,6 +99,7 @@ export function useSystemData(id: string) {
 			setSystemStats([])
 			setContainerData([])
 			setDetails({} as SystemDetailsRecord)
+			setTopProcesses([])
 			$containerFilter.set("")
 		}
 	}, [id])
@@ -160,7 +163,7 @@ export function useSystemData(id: string) {
 		pb.realtime
 			.subscribe(
 				`rt_metrics`,
-				(data: { container: ContainerStatsRecord[]; info: SystemInfo; stats: SystemStats }) => {
+				(data: { container: ContainerStatsRecord[]; info: SystemInfo; stats: SystemStats; top?: Process[] }) => {
 					if (cancelled) {
 						return
 					}
@@ -170,6 +173,9 @@ export function useSystemData(id: string) {
 						data.container?.length > 0
 							? makeContainerPoint(now, data.container as unknown as ContainerStatsRecord["stats"])
 							: null
+					if (data.top) {
+						setTopProcesses(data.top)
+					}
 					// on first message, make sure we clear out data from other time periods
 					if (isFirst) {
 						isFirst = false
@@ -369,6 +375,7 @@ export function useSystemData(id: string) {
 		chartData,
 		containerChartConfigs,
 		details,
+		topProcesses,
 		grid,
 		setGrid,
 		displayMode,

@@ -27,6 +27,7 @@ import { LoadAverageChart } from "./system/charts/load-average-chart"
 import { ContainerIcon, CpuIcon, GaugeIcon, HardDriveIcon, NetworkIcon, PackageIcon, TerminalSquareIcon } from "lucide-react"
 import { GpuIcon } from "../ui/icons"
 import ContainersTable from "../containers-table/containers-table"
+import { ProcessesTable } from "../processes-table/processes-table"
 import { TrafficCard } from "../traffic-card/traffic-card"
 
 const SEMVER_0_14_0 = parseSemVer("0.14.0")
@@ -42,6 +43,7 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 		chartData,
 		containerChartConfigs,
 		details,
+		topProcesses,
 		grid,
 		setGrid,
 		displayMode,
@@ -85,6 +87,7 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 	if (hasContainers) tabs.push("containers")
 	if (hasSystemd) tabs.push("services")
 	if (packageUpdates) tabs.push("updates")
+	tabs.push("processes")
 	tabs.push("traffic")
 	tabsRef.current = tabs
 
@@ -174,6 +177,8 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 
 				{hasNetworkMonitors && <LazyNetworkMonitorsTable systemId={system.id} />}
 
+				<ProcessesTable processes={topProcesses} />
+
 				<TrafficCard systemId={system.id} />
 			</>
 		)
@@ -219,6 +224,10 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 							<Trans>Updates</Trans>
 						</TabsTrigger>
 					)}
+					<TabsTrigger value="processes" className="w-full flex items-center gap-2">
+						<TerminalSquareIcon className="size-3.5" />
+						<Trans>Processes</Trans>
+					</TabsTrigger>
 					<TabsTrigger value="traffic" className="w-full flex items-center gap-2">
 						<GaugeIcon className="size-3.5" />
 						<Trans>Traffic</Trans>
@@ -322,6 +331,10 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 						{mountedTabs.has("updates") && <LazyPackageUpdatesTable systemId={system.id} counts={packageUpdates} />}
 					</TabsContent>
 				)}
+
+				<TabsContent value="processes" forceMount className={activeTab === "processes" ? "contents" : "hidden"}>
+					{mountedTabs.has("processes") && <ProcessesTable processes={topProcesses} />}
+				</TabsContent>
 
 				<TabsContent value="traffic" forceMount className={activeTab === "traffic" ? "contents" : "hidden"}>
 					{mountedTabs.has("traffic") && <TrafficCard systemId={system.id} />}
