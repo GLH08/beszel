@@ -24,9 +24,10 @@ import {
 	SystemdTable,
 } from "./system/lazy-tables"
 import { LoadAverageChart } from "./system/charts/load-average-chart"
-import { ContainerIcon, CpuIcon, HardDriveIcon, NetworkIcon, PackageIcon, TerminalSquareIcon } from "lucide-react"
+import { ContainerIcon, CpuIcon, GaugeIcon, HardDriveIcon, NetworkIcon, PackageIcon, TerminalSquareIcon } from "lucide-react"
 import { GpuIcon } from "../ui/icons"
 import ContainersTable from "../containers-table/containers-table"
+import { TrafficCard } from "../traffic-card/traffic-card"
 
 const SEMVER_0_14_0 = parseSemVer("0.14.0")
 const SEMVER_0_15_0 = parseSemVer("0.15.0")
@@ -84,6 +85,7 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 	if (hasContainers) tabs.push("containers")
 	if (hasSystemd) tabs.push("services")
 	if (packageUpdates) tabs.push("updates")
+	tabs.push("traffic")
 	tabsRef.current = tabs
 
 	// shared chart props
@@ -171,6 +173,8 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 				{packageUpdates && <LazyPackageUpdatesTable systemId={system.id} counts={packageUpdates} />}
 
 				{hasNetworkMonitors && <LazyNetworkMonitorsTable systemId={system.id} />}
+
+				<TrafficCard systemId={system.id} />
 			</>
 		)
 	}
@@ -215,6 +219,10 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 							<Trans>Updates</Trans>
 						</TabsTrigger>
 					)}
+					<TabsTrigger value="traffic" className="w-full flex items-center gap-2">
+						<GaugeIcon className="size-3.5" />
+						<Trans>Traffic</Trans>
+					</TabsTrigger>
 				</TabsList>
 
 				<TabsContent value="core" forceMount className={activeTab === "core" ? "contents" : "hidden"}>
@@ -314,6 +322,10 @@ export default memo(function SystemDetail({ id }: { id: string }) {
 						{mountedTabs.has("updates") && <LazyPackageUpdatesTable systemId={system.id} counts={packageUpdates} />}
 					</TabsContent>
 				)}
+
+				<TabsContent value="traffic" forceMount className={activeTab === "traffic" ? "contents" : "hidden"}>
+					{mountedTabs.has("traffic") && <TrafficCard systemId={system.id} />}
+				</TabsContent>
 			</Tabs>
 		)
 	}
