@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro"
 import { memo, Suspense, useEffect, useMemo } from "react"
 import SystemsTable from "@/components/systems-table/systems-table"
 import { FooterRepoLink } from "@/components/footer-repo-link"
-import { LatencyTable } from "@/components/latency-table/latency-table"
 
 export default memo(() => {
 	const { t } = useLingui()
@@ -14,12 +13,9 @@ export default memo(() => {
 	return useMemo(
 		() => (
 			<>
-				<div className="flex flex-col gap-4">
-					<LatencyTable />
-					<Suspense>
-						<SystemsTable />
-					</Suspense>
-				</div>
+				<Suspense>
+					<SystemsTable />
+				</Suspense>
 				<FooterRepoLink />
 			</>
 		),

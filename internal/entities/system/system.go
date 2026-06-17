@@ -62,6 +62,12 @@ type Stats struct {
 	MemBytes          [4]uint64            `json:"mem,omitzero" cbor:"41,keyasint,omitzero"`  // [total, used, buff/cache, zfs arc] bytes
 	MaxMemBytes       uint64               `json:"memm,omitzero" cbor:"-"`                    // max used memory bytes
 	SwapBytes         [2]uint64            `json:"swap,omitzero" cbor:"42,keyasint,omitzero"` // [total, used] bytes
+	// Pings holds the latest latency-test result per ping target id.
+	// Persisted in system_stats and averaged per-key across rollup tiers,
+	// like Temperatures / GPUData.
+	// (port: renumbered from fork's cbor 36, which upstream 0.21 uses for
+	// Fans; see PHASE1 CBOR mapping)
+	Pings map[string]*PingResult `json:"p,omitempty" cbor:"43,keyasint,omitempty"`
 }
 
 // ZfsPool holds per-pool ZFS metrics for a single collection interval.
