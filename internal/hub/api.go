@@ -223,6 +223,8 @@ func (h *Hub) registerApiRoutes(se *core.ServeEvent) error {
 	// get monthly traffic summary for a system
 	apiAuth.GET("/traffic", h.getTraffic)
 	apiAuth.GET("/traffic/all", h.getTrafficAll)
+	// get latest ping results for all systems
+	apiAuth.GET("/ping", h.getPing)
 	// /containers routes
 	if enabled, _ := utils.GetEnv("CONTAINER_DETAILS"); enabled != "false" {
 		// get container logs
@@ -487,6 +489,13 @@ func (h *Hub) getTrafficAll(e *core.RequestEvent) error {
 		return e.InternalServerError("", err)
 	}
 	e.Response.Header().Set("Cache-Control", "public, max-age=30")
+	return e.JSON(http.StatusOK, summaries)
+}
+
+// getPing handles GET /api/beszel/ping — returns latest ping results for all systems
+func (h *Hub) getPing(e *core.RequestEvent) error {
+	summaries := h.sm.PingSummaries()
+	e.Response.Header().Set("Cache-Control", "public, max-age=10")
 	return e.JSON(http.StatusOK, summaries)
 }
 
