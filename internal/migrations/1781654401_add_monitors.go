@@ -39,6 +39,9 @@ func init() {
 			OnlyInt: true,
 		})
 		col.Fields.Add(&core.BoolField{Id: "monitors_enabled", Name: "enabled"})
+		// created/updated autodate fields — needed so the frontend can sort by "created"
+		col.Fields.Add(&core.AutodateField{Id: "monitors_created", Name: "created", OnCreate: true})
+		col.Fields.Add(&core.AutodateField{Id: "monitors_updated", Name: "updated", OnCreate: true, OnUpdate: true})
 		col.AddIndex("idx_monitors_host_port", false, "`host`, `port`", "")
 		return app.Save(col)
 	}, func(app core.App) error {
