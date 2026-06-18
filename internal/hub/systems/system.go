@@ -59,6 +59,7 @@ type System struct {
 	smartInterval  time.Duration                  // Interval for periodic SMART data updates
 	zfsFetching    atomic.Bool                    // True if ZFS pools are currently being fetched
 	zfsInterval    time.Duration                  // Interval for periodic ZFS detail data updates
+	lastNetIfaces  map[string][2]uint64           // per-NIC [lastSent, lastRecv] cumulative baseline for traffic deltas
 
 	// A fresh connection needs a full monitor configuration sync.
 	monitorsNeedSync atomic.Bool
