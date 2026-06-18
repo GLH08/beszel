@@ -60,6 +60,8 @@ type System struct {
 	zfsFetching    atomic.Bool                    // True if ZFS pools are currently being fetched
 	zfsInterval    time.Duration                  // Interval for periodic ZFS detail data updates
 	lastNetIfaces  map[string][2]uint64           // per-NIC [lastSent, lastRecv] cumulative baseline for traffic deltas
+	trafficPeriod  string                         // current billing-cycle period key, for resetting the 80% warning flag
+	trafficWarned  bool                           // whether the 80% quota warning has fired this cycle
 
 	// A fresh connection needs a full monitor configuration sync.
 	monitorsNeedSync atomic.Bool
