@@ -57,6 +57,7 @@ type SystemManager struct {
 	realtimeWorkerRun   bool                                  // Whether a realtime worker has been started
 	ctx                 context.Context                       // Cancelled when the app terminates
 	cancel              context.CancelFunc                    // Cancels ctx and all child system contexts
+	configPusher        configPusher                          // sends monitor config to one system; defaults to sm itself, overridable in tests
 }
 
 // hubLike defines the interface requirements for the hub dependency.
@@ -82,6 +83,7 @@ func NewSystemManager(hub hubLike) *SystemManager {
 		zfsFetchMap:         expirymap.New[zfsFetchState](time.Hour),
 		activeSubscriptions: make(map[string]*subscriptionInfo),
 	}
+	sm.configPusher = sm // default: real implementation
 	sm.ctx, sm.cancel = context.WithCancel(context.Background())
 	return sm
 }
