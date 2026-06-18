@@ -71,7 +71,7 @@ export const SystemDialog = ({ setOpen, system }: { setOpen: (open: boolean) => 
 	const isUnixSocket = hostValue.startsWith("/")
 	const [tab, setTab] = useBrowserStorage("as-tab", "docker")
 	const [token, setToken] = useState(system?.token ?? "")
-	const [expireType, setExpireType] = useState(system?.expire_type ?? "")
+	const [expireType, setExpireType] = useState<string>(system?.expire_type ?? "")
 
 	useEffect(() => {
 		;(async () => {
