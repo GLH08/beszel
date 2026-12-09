@@ -1,9 +1,9 @@
 package migrations
 
 import (
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
-	"github.com/pocketbase/pocketbase/tools/types"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
+	"ganigeorgiev.com/pocketbase/pocketbase/tools/types"
 )
 
 // Adds a global "monitors" collection holding latency-test (ping) targets that
@@ -20,22 +20,25 @@ func init() {
 		col.UpdateRule = rule
 		col.DeleteRule = rule
 		col.Fields.Add(&core.TextField{
+			Id:       "monitors_name",
 			Name:     "name",
 			Required: true,
 			Max:      100,
 		})
 		col.Fields.Add(&core.TextField{
+			Id:       "monitors_host",
 			Name:     "host",
 			Required: true,
 			Max:      255,
 		})
 		col.Fields.Add(&core.NumberField{
+			Id:      "monitors_port",
 			Name:    "port",
 			Min:     types.Pointer(1.0),
 			Max:     types.Pointer(65535.0),
 			OnlyInt: true,
 		})
-		col.Fields.Add(&core.BoolField{Name: "enabled"})
+		col.Fields.Add(&core.BoolField{Id: "monitors_enabled", Name: "enabled"})
 		col.AddIndex("idx_monitors_host_port", false, "`host`, `port`", "")
 		return app.Save(col)
 	}, func(app core.App) error {
