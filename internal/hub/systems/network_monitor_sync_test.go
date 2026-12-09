@@ -34,9 +34,10 @@ func (c *monitorSyncClient) OnMessage(conn *gws.Conn, message *gws.Message) {
 		return
 	}
 	resp := common.AgentResponse{Id: req.Id}
-	if req.Action == common.GetData {
+	switch req.Action {
+	case common.GetData:
 		resp.SystemData = &esystem.CombinedData{}
-	} else {
+	case common.SyncNetworkMonitors:
 		var data monitor.SyncRequest
 		if err := cbor.Unmarshal(req.Data, &data); err != nil {
 			return
@@ -46,6 +47,14 @@ func (c *monitorSyncClient) OnMessage(conn *gws.Conn, message *gws.Message) {
 			resp.Error = "test sync failure"
 		} else {
 			resp.Data, _ = cbor.Marshal(monitor.SyncResponse{})
+		}
+	default:
+		// Other hub pushes may share the connection (e.g. the fork's
+		// SetConfig monitor-config push on reconnect, action 10). Ack them
+		// like a real agent, but keep them out of the requests channel:
+		// these tests only assert on the SyncNetworkMonitors stream.
+		if req.Action == common.SetConfig {
+			resp.Data, _ = cbor.Marshal(common.ConfigAck{Applied: true})
 		}
 	}
 	response, _ := cbor.Marshal(resp)
