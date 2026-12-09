@@ -1,8 +1,8 @@
 package migrations
 
 import (
-	"github.com/pocketbase/pocketbase/core"
-	m "github.com/pocketbase/pocketbase/migrations"
+	"ganigeorgiev.com/pocketbase/pocketbase/core"
+	m "ganigeorgiev.com/pocketbase/pocketbase/migrations"
 )
 
 // Adds created/updated autodate fields to the "monitors" collection.
@@ -22,10 +22,10 @@ func init() {
 			return nil // collection not present; nothing to update
 		}
 		if f, _ := col.Fields.GetByName("created").(*core.AutodateField); f == nil {
-			col.Fields.Add(&core.AutodateField{Name: "created", OnCreate: true})
+			col.Fields.Add(&core.AutodateField{Id: "monitors_created", Name: "created", OnCreate: true})
 		}
 		if f, _ := col.Fields.GetByName("updated").(*core.AutodateField); f == nil {
-			col.Fields.Add(&core.AutodateField{Name: "updated", OnCreate: true, OnUpdate: true})
+			col.Fields.Add(&core.AutodateField{Id: "monitors_updated", Name: "updated", OnCreate: true, OnUpdate: true})
 		}
 		return app.Save(col)
 	}, func(app core.App) error {
