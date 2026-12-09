@@ -164,10 +164,21 @@ func (sys *System) updateTrafficMonthly(systemRecord *core.Record, data *system.
 	}
 }
 
+// alertHub is implemented by the real hub (SendAlert is promoted from its
+// embedded AlertManager). It is deliberately not part of hubLike so that
+// hubLike test stubs are not forced to implement it.
+type alertHub interface {
+	SendAlert(data alerts.AlertMessageData) error
+	MakeLink(parts ...string) string
+}
+
 // notifyQuotaWarning sends a one-shot early-warning notification when usage
 // approaches the quota (80%).
 func (sys *System) notifyQuotaWarning(systemRecord *core.Record, quotaGiB int, usedBytes uint64, period string) {
-	hub := sys.manager.hub
+	hub, ok := sys.manager.hub.(alertHub)
+	if !ok {
+		return
+	}
 	systemName := systemRecord.GetString("name")
 	usedGiB := float64(usedBytes) / bytesPerGiB
 	link := hub.MakeLink("system", sys.Id)
@@ -189,7 +200,10 @@ func (sys *System) notifyQuotaWarning(systemRecord *core.Record, quotaGiB int, u
 
 // notifyQuotaExceeded sends a one-shot notification to every user of the system.
 func (sys *System) notifyQuotaExceeded(systemRecord *core.Record, quotaGiB int, usedBytes uint64, period string) {
-	hub := sys.manager.hub
+	hub, ok := sys.manager.hub.(alertHub)
+	if !ok {
+		return
+	}
 	systemName := systemRecord.GetString("name")
 	usedGiB := float64(usedBytes) / bytesPerGiB
 	link := hub.MakeLink("system", sys.Id)
