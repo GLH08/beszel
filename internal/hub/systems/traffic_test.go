@@ -13,11 +13,11 @@ import (
 // sum-then-compare approach mis-handled these; per-interface delta is correct.
 func TestComputeNetDelta(t *testing.T) {
 	cases := []struct {
-		name                string
-		current             map[string][4]uint64
-		last                map[string][2]uint64
-		wantSent, wantRecv  uint64
-		wantLast            map[string][2]uint64
+		name               string
+		current            map[string][4]uint64
+		last               map[string][2]uint64
+		wantSent, wantRecv uint64
+		wantLast           map[string][2]uint64
 	}{
 		{
 			name:     "nil baseline seeds everything, zero delta",

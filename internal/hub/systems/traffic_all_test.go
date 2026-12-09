@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/henrygd/beszel/internal/tests"
 	pbTests "ganigeorgiev.com/pocketbase/pocketbase/tests"
+	"github.com/henrygd/beszel/internal/tests"
 	"github.com/stretchr/testify/require"
 )
 
